@@ -14,6 +14,22 @@ local SURROUND = Color{ r=72, g=72, b=72 }
 local CHECKER_A = app.pixelColor.rgba(120, 120, 120)
 local CHECKER_B = app.pixelColor.rgba(150, 150, 150)
 
+-- Small buttons drawn over the top-right corner of the preview, like the
+-- ones in a window's title bar. Each one toggles state[key].
+local BUTTONS = {
+  { key="color", tip="Color: show the original colors" },
+  { key="flip", tip="Flip H: mirror the preview" },
+  { key="compact", tip="Show or hide Mode and Posterize" },
+}
+local BUTTON_W, BUTTON_H = 9, 11  -- size of the theme's window buttons
+local BUTTON_MARGIN = 3
+local ICONS = {  -- 5x6, drawn with the theme's button text color
+  color = { "..#..", "..#..", ".###.", "#####", "#####", ".###." },
+  flip  = { "...#.", "#####", "...#.", ".#...", "#####", ".#..." },
+  less  = { ".....", "..#..", ".###.", "#####", ".....", "....." },
+  more  = { ".....", ".....", "#####", ".###.", "..#..", "....." },
+}
+
 local dlg, timer, siteListener
 local state = { listeners = {} }
 
@@ -132,8 +148,7 @@ local function drawChecker(gc, rc)
   gc:restore()
 end
 
-local function paint(ev)
-  local gc = ev.context
+local function paintPreview(gc)
   gc.color = SURROUND
   gc:fillRect(Rectangle(0, 0, gc.width, gc.height))
   state.view = nil
@@ -150,14 +165,56 @@ local function paint(ev)
   state.view = view
 end
 
+local function paintButtons(gc)
+  local theme = app.theme
+  local x = gc.width - BUTTON_MARGIN - #BUTTONS * (BUTTON_W + 1) + 1
+  state.buttons = {}
+  for _, b in ipairs(BUTTONS) do
+    local rc = Rectangle(x, BUTTON_MARGIN, BUTTON_W, BUTTON_H)
+    local on = state.pressed == b.key or (b.key ~= "compact" and state[b.key])
+    local icon = b.key ~= "compact" and b.key or (state.compact and "more" or "less")
+    gc:drawThemeImage(on and "window_button_selected" or "window_button_normal",
+                      Point(rc.x, rc.y))
+    gc.color = on and theme.color.button_selected_text or theme.color.button_normal_text
+    for j, row in ipairs(ICONS[icon]) do
+      for i = 1, #row do
+        if row:sub(i, i) == "#" then
+          gc:fillRect(Rectangle(rc.x + 1 + i, rc.y + 1 + j, 1, 1))
+        end
+      end
+    end
+    table.insert(state.buttons, { key=b.key, tip=b.tip, rect=rc })
+    x = x + BUTTON_W + 1
+  end
+end
+
+local function paint(ev)
+  paintPreview(ev.context)
+  paintButtons(ev.context)
+end
+
+local function buttonAt(x, y)
+  for _, b in ipairs(state.buttons or {}) do
+    local rc = b.rect
+    if x >= rc.x and y >= rc.y and x < rc.x + rc.width and y < rc.y + rc.height then
+      return b
+    end
+  end
+end
+
 local function hover(ev)
+  local button = buttonAt(ev.x, ev.y)
   local view, flat = state.view, state.flat
-  if not (view and flat) then return end
-  local x = math.floor((ev.x - view.x) * flat.width / view.width)
-  local y = math.floor((ev.y - view.y) * flat.height / view.height)
-  if state.flip then x = flat.width - 1 - x end
-  local inside = x >= 0 and y >= 0 and x < flat.width and y < flat.height
-  dlg:modify{ id="info", text=inside and inspect(x, y) or summary() }
+  local text = button and button.tip or summary()
+  if not button and view and flat then
+    local x = math.floor((ev.x - view.x) * flat.width / view.width)
+    local y = math.floor((ev.y - view.y) * flat.height / view.height)
+    if state.flip then x = flat.width - 1 - x end
+    if x >= 0 and y >= 0 and x < flat.width and y < flat.height then
+      text = inspect(x, y)
+    end
+  end
+  dlg:modify{ id="info", text=text }
 end
 
 local function close()
@@ -170,7 +227,7 @@ local function close()
   end)
   dlg, timer, siteListener = nil, nil, nil
   state.flat, state.src, state.gray, state.shown = nil, nil, nil, nil
-  state.checker, state.view = nil, nil
+  state.checker, state.view, state.buttons, state.pressed = nil, nil, nil, nil
 end
 
 -- Bounds moved and shrunk as needed to fit in the main window
@@ -201,16 +258,30 @@ local function setCompact(compact)
   dlg.bounds = fitInWindow(b) or b
 end
 
--- A button that toggles state[key] and shows it as pressed while on
-local function toggle(id, text, key)
-  dlg:button{
-    id=id, text=text, selected=state[key],
-    onclick=function()
+-- The buttons act on release, like regular ones, and show as pressed while
+-- held down. The canvas captures the mouse, so the release always arrives.
+local function mouseDown(ev)
+  local button = ev.button == MouseButton.LEFT and buttonAt(ev.x, ev.y)
+  if button then
+    state.pressed = button.key
+    dlg:repaint()
+  end
+end
+
+local function mouseUp(ev)
+  local key = state.pressed
+  if not key then return end
+  state.pressed = nil
+  local button = buttonAt(ev.x, ev.y)
+  if button and button.key == key then
+    if key == "compact" then
+      setCompact(not state.compact)
+    else
       state[key] = not state[key]
-      dlg:modify{ id=id, selected=state[key] }
       compose()
-      dlg:repaint()
-    end }
+    end
+  end
+  dlg:repaint()
 end
 
 local function open()
@@ -222,13 +293,8 @@ local function open()
   -- autofit=0: changing the info text must not snap the window back to its
   -- default size after the user resizes it
   dlg = Dialog{ title="Value Check", onclose=close, autofit=0 }
-  dlg:canvas{ id="view", width=240, height=240, onpaint=paint, onmousemove=hover }
-  dlg:newrow()
-  toggle("color", "Color", "color")
-  toggle("flip", "Flip H", "flip")
-  dlg:button{
-    id="options", text="...", hexpand=false,
-    onclick=function() setCompact(not state.compact) end }
+  dlg:canvas{ id="view", width=240, height=240, onpaint=paint,
+              onmousemove=hover, onmousedown=mouseDown, onmouseup=mouseUp }
   dlg:newrow()
   dlg:combobox{
     id="mode", label="Mode", visible=not state.compact,

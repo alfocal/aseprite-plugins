@@ -1,0 +1,14 @@
+{
+  "name": "references",
+  "displayName": "References",
+  "description": "Floating windows with reference images, pasted from the clipboard or loaded from files, kept next to the sprite.",
+  "version": "1.0.0",
+  "author": { "name": "alfocal" },
+  "license": "MIT",
+  "categories": [ "Scripts" ],
+  "contributes": {
+    "scripts": [
+      { "path": "./references.lua" }
+    ]
+  }
+}

@@ -10,6 +10,7 @@ Extensiones para [Aseprite](https://www.aseprite.org/) escritas con su
 | [Value Check](value-check/) | Vista previa en vivo y en escala de grises para comprobar los valores mientras pintas. Incluye posterizado, vista con los colores originales y espejo horizontal. |
 | [Iso Guides](iso-guides/) | Rejilla isométrica 2:1 para dibujar pixel art, en una capa de referencia bloqueada que no se exporta. |
 | [Timelapse](timelapse/) | Graba una instantánea del dibujo tras cada cambio y exporta la grabación como animación (GIF, WebP, PNG...). |
+| [References](references/) | Ventanas flotantes con imágenes de referencia, pegadas del portapapeles o cargadas de un fichero, que se guardan junto al sprite. Con zoom, desplazamiento y cuentagotas. |
 
 ## Instalación
 
@@ -18,6 +19,7 @@ Extensiones para [Aseprite](https://www.aseprite.org/) escritas con su
    - [value-check.aseprite-extension](https://github.com/alfocal/aseprite-plugins/releases/latest/download/value-check.aseprite-extension)
    - [iso-guides.aseprite-extension](https://github.com/alfocal/aseprite-plugins/releases/latest/download/iso-guides.aseprite-extension)
    - [timelapse.aseprite-extension](https://github.com/alfocal/aseprite-plugins/releases/latest/download/timelapse.aseprite-extension)
+   - [references.aseprite-extension](https://github.com/alfocal/aseprite-plugins/releases/latest/download/references.aseprite-extension)
 2. Instálala en Aseprite haciendo doble clic en el archivo, o desde
    *Edit > Preferences > Extensions > Add Extension*.
 

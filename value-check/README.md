@@ -8,11 +8,14 @@ deshacer.
   abrirla o cerrarla en *View > Value Check*; para asignarle un atajo, ve a
   *Edit > Keyboard Shortcuts* y busca "Value Check".
 - **Ventana:** se puede redimensionar y recuerda su tamaño y posición.
-- **Color:** muestra los colores originales en lugar de los valores.
-- **Flip H:** espeja la vista horizontalmente (el sprite no cambia).
-- **...:** oculta o muestra *Mode* y *Posterize* para que la ventana ocupe
-  menos. La ventana se encoge o crece lo que ocupan esas filas, y recuerda si
-  estaban ocultas.
+- **Botones:** están en la esquina superior derecha de la vista, como los de
+  la ventana *Preview*. Al pasar el ratón por encima, la línea de info dice
+  qué hace cada uno.
+  - *Color* (gota): muestra los colores originales en lugar de los valores.
+  - *Flip H* (flechas): espeja la vista horizontalmente (el sprite no cambia).
+  - *Opciones* (triángulo): oculta o muestra *Mode* y *Posterize* para que la
+    ventana ocupe menos. La ventana se encoge o crece lo que ocupan esas
+    filas, y recuerda si estaban ocultas.
 - **Mode**
   - *Perceptual (L\*)*: luminosidad percibida (CIE L\*). Es la mejor opción
     para juzgar valores.
